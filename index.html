@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyMate AI — Personal Study Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Auth Overlay -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </span>
+        <div>
+          <h1>StudyMate AI</h1>
+          <p class="muted">Personal high-school study assistant</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Create Account</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" required placeholder="student@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" required placeholder="Enter your password" autocomplete="current-password">
+        </div>
+        <div id="auth-error" class="form-error hidden" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <div class="field">
+          <label for="reg-name">First Name</label>
+          <input id="reg-name" type="text" required minlength="2" maxlength="60" placeholder="e.g. Maya">
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" required placeholder="maya@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password">
+        </div>
+        <div id="reg-error" class="form-error hidden" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-full">Create Local Student Profile</button>
+      </form>
+
+      <div class="auth-divider"><span>or explore immediately</span></div>
+      <button type="button" id="demo-login-btn" class="btn btn-secondary btn-full">
+        Continue as Demo Student (Alex)
+      </button>
+      <p class="auth-footnote">Runs locally in your browser · Stored persistently in IndexedDB</p>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          <span>StudyMate AI</span>
+        </div>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="ai-status-pill" id="ai-status-pill">
+          <span class="status-dot offline"></span>
+          <span>Checking AI status...</span>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle-btn" class="icon-btn mobile-only" aria-label="Open navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h2 id="topbar-title" class="topbar-title">Dashboard</h2>
+            <p id="topbar-subtitle" class="topbar-subtitle">Personal overview</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="study-timer-chip" title="Active study time logged to IndexedDB">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span id="session-timer-display">00:00</span>
+          </div>
+          <button type="button" id="quick-tutor-btn" class="btn btn-soft">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Ask AI Tutor</span>
+          </button>
+          <div class="profile-chip" id="profile-chip">
+            <span class="avatar-circle" id="user-avatar">A</span>
+            <span class="profile-name" id="user-display-name">Student</span>
+          </div>
+          <button type="button" id="logout-btn" class="icon-btn" title="Switch or sign out" aria-label="Sign out">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1"></main>
+    </div>
+
+    <!-- Contextual AI Tutor Slide-Over Drawer -->
+    <aside id="tutor-drawer" class="tutor-drawer hidden" aria-label="Contextual AI Study Assistant">
+      <div class="drawer-header">
+        <div>
+          <h3>AI Study Assistant</h3>
+          <p id="drawer-context-label" class="muted">General Study Context</p>
+        </div>
+        <button type="button" id="close-drawer-btn" class="icon-btn" aria-label="Close AI Tutor drawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="drawer-chat-root" class="drawer-chat-root"></div>
+    </aside>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Optional KaTeX for rich LaTeX math (degrades gracefully offline) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Standard browser scripts (compatible with file:// direct opening) -->
+  <script src="assets/js/config.js"></script>
+  <script src="assets/data/curriculum.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/gemini.js"></script>
+  <script src="assets/js/analytics-engine.js"></script>
+  <script src="assets/js/ui-helpers.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
